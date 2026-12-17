@@ -198,8 +198,8 @@ report are intentionally left blank.
 | Bootloader handover | Modbus `0xB007`, PDP command or OTA client |
 | KSZ8863 recovery | Modbus `0x8863` in holding register 118 |
 | Factory reset | Modbus `0xDEAD` in holding register 119 or `FACT_RES` |
-| Hardware revision | `0x010101` |
-| Firmware version | `0x010B` / 1.11 |
+| Hardware revision | `0x0200` (HW 2.0) |
+| Firmware version | `0x0200` / 2.0 |
 | Module ID | `0x12D1` |
 | Product ID | `0x504C1201` |
 
@@ -218,20 +218,28 @@ applying the rated voltage relative to DI_COM produces an active input state.
 The MCU GPIO itself is read as active-low because the hardware input stage
 inverts the signal.
 
+[HW 2.0 schematic](DOC/Schematic_ETH_12DI_STM32F407.pdf): DI1…DI12 map to nets `DI0_MCU`…`DI11_MCU` in order.
+`STAT_LED` is PD13, `FACT_RES` PD15, `ETHRST` PD11 and `ETHINT` PB1.
+
+FW 2.0 targets HW 2.x only. Use the `12di` bootloader built for HW 2.0
+(`0x020000`, bootloader 1.11 or later). A bootloader built for HW 1.x
+will reject this image over OTA. FW 1.x targets the PC6/PC8 layout, not the
+`hw-12di-1.0` PCB tag, which already routes U4 to PD13/PD15.
+
 | Channel | Modbus index | Logical `1` | Logical `0` | MCU GPIO |
 |---|---:|---|---|---|
-| DI1 | 0 | active / input voltage applied | inactive | PD7 |
-| DI2 | 1 | active / input voltage applied | inactive | PD6 |
-| DI3 | 2 | active / input voltage applied | inactive | PD5 |
-| DI4 | 3 | active / input voltage applied | inactive | PD4 |
-| DI5 | 4 | active / input voltage applied | inactive | PD3 |
-| DI6 | 5 | active / input voltage applied | inactive | PD2 |
-| DI7 | 6 | active / input voltage applied | inactive | PD1 |
-| DI8 | 7 | active / input voltage applied | inactive | PD0 |
-| DI9 | 8 | active / input voltage applied | inactive | PC12 |
-| DI10 | 9 | active / input voltage applied | inactive | PC11 |
-| DI11 | 10 | active / input voltage applied | inactive | PC10 |
-| DI12 | 11 | active / input voltage applied | inactive | PB3 |
+| DI1 | 0 | active / input voltage applied | inactive | PE5 |
+| DI2 | 1 | active / input voltage applied | inactive | PE4 |
+| DI3 | 2 | active / input voltage applied | inactive | PE3 |
+| DI4 | 3 | active / input voltage applied | inactive | PE2 |
+| DI5 | 4 | active / input voltage applied | inactive | PB5 |
+| DI6 | 5 | active / input voltage applied | inactive | PD7 |
+| DI7 | 6 | active / input voltage applied | inactive | PC12 |
+| DI8 | 7 | active / input voltage applied | inactive | PC10 |
+| DI9 | 8 | active / input voltage applied | inactive | PA11 |
+| DI10 | 9 | active / input voltage applied | inactive | PA9 |
+| DI11 | 10 | active / input voltage applied | inactive | PC9 |
+| DI12 | 11 | active / input voltage applied | inactive | PC7 |
 
 > GPIO names are provided for firmware diagnostics only. External wiring must
 > follow the product electrical diagram and the specified input ratings.
@@ -289,8 +297,8 @@ Addresses `0…11` contain the filtered state of DI1…DI12.
 | Address | Name | Format | Description | Access |
 |---:|---|---|---|---|
 | 0…11 | `DI1…DI12` | `uint16`, 0/1 | Filtered state of the corresponding input | R |
-| 120 | `FW_VERSION_MAJOR` | `uint16` | Major firmware version; for 1.6: `1` | R |
-| 121 | `FW_VERSION_MINOR` | `uint16` | Minor firmware version; for 1.6: `6` | R |
+| 120 | `FW_VERSION_MAJOR` | `uint16` | Major firmware version; for 2.0: `2` | R |
+| 121 | `FW_VERSION_MINOR` | `uint16` | Minor firmware version; for 2.0: `0` | R |
 | 122 | `UPTIME_LO` | `uint16` | Operating seconds, low word | R |
 | 123 | `UPTIME_HI` | `uint16` | Operating seconds, high word | R |
 | 124 | `DI_MASK` | `uint16` | 12-bit filtered input mask, bit 0 = DI1 | R |
@@ -409,11 +417,12 @@ The reference `fw_update.mjs` client automatically:
 4. assigns a reachable bootloader IP with `SET_NET` when necessary;
 5. performs `BEGIN → WRITE_BLOCKS → FINALIZE → INSTALL`.
 
-Example:
+Run from the application root with the client in the sibling bootloader repository, not the legacy local copy in `Utils/`.
 
 ```powershell
-node tools/fw_update.mjs app-bootloader --app-ip 192.168.1.10 --nic 192.168.1.1
-node tools/fw_update.mjs update build/Release/PLCJS_ETH_MODULE_12DI_D4MG_STM32F407VGT6.bin --nic 192.168.1.1
+$cli = "../BOOTLOADER_PLCJS_ETH_MODULE_STM32F407VGT6/Tools/fw_update.mjs"
+node $cli app-bootloader --app-ip 192.168.1.10 --nic 192.168.1.1
+node $cli update build/Release/PLCJS_ETH_MODULE_12DI_D4MG_STM32F407VGT6.bin --nic 192.168.1.1
 ```
 
 ## 10. Reset and recovery
@@ -485,8 +494,8 @@ Build results are written to `build/Release/`:
 |---|---|
 | Module ID | `0x12D1` |
 | Product ID | `0x504C1201` |
-| HW revision | `0x010101` |
-| Firmware version | `0x010B` / 1.11 |
+| HW revision | `0x0200` (HW 2.0) |
+| Firmware version | `0x0200` / 2.0 |
 
 An image built for another hardware variant must not be installed; the bootloader
 rejects a Product ID or hardware revision mismatch.

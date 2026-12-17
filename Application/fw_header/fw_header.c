@@ -5,7 +5,7 @@
  * The linker script pads .isr_vector to 0x200 bytes and then keeps .fw_header
  * immediately after, so g_fw_header lands at exactly the expected offset.
  *
- * All fields are set at compile time by CMake -D flags.
+ * Identity comes from fw_header.h.
  * CRC32 and image size are NOT stored here — they travel in OTA metadata.
  */
 

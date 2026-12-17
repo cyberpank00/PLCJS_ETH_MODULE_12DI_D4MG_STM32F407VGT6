@@ -24,7 +24,7 @@ extern "C" {
 
 /**
  * Initialise the DI module:
- *  - reconfigures all twelve DI pins as inputs with internal pull-up
+ *  - requires MX_GPIO_Init() to have enabled all twelve input pull-ups
  *  - resets debounce state
  *  - applies the given filter time
  */

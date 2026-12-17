@@ -43,12 +43,6 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 )
 
 # ---------- Module identity ------------------------------------------------
-# Edit ONLY these three lines to change the version / hardware variant.
-# FORCE ensures CMakeLists.txt is always the single source of truth —
-# no need to touch CMakePresets.json or .vscode/settings.json.
-#
-# HW_REVISION encoding: (major << 8) | minor  →  e.g. hw:01.01 = 0x0101
-# FW_VERSION  encoding: (major << 8) | minor  →  e.g. fw:01.04 = 0x0104
 # OTA acceptance: product_id exact match + hw_revision major byte match.
 # Identity now lives in Application/fw_header/fw_header.h (single source of
 # truth). Override at build time with -DFW_PRODUCT_ID / -DFW_HW_REVISION /

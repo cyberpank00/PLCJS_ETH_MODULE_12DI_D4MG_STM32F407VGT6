@@ -23,7 +23,7 @@
 /* ---------------------------------------------------------------------------
  * Pin map (taken from main.h / gpio.c). Index 0 corresponds to DI1 in the
  * Modbus map: register 0 == channel index 0 == DI1 on the silkscreen.
- * The .ioc labels are DI0..DI11 (with DI0 on PB3 and DI1 on PD7), and the
+ * The .ioc labels are DI0..DI11, and the
  * silkscreen labels are DI1..DI12, so we publish a stable mapping here.
  * ------------------------------------------------------------------------- */
 typedef struct {
@@ -32,19 +32,18 @@ typedef struct {
 } di_pin_t;
 
 static const di_pin_t s_pins[DI_MODULE_CHANNEL_COUNT] = {
-    /* idx -> Modbus register */
-    { DI0_GPIO_Port,  DI0_Pin  },   /*  0 -> DI1 (PB3)  */
-    { DI1_GPIO_Port,  DI1_Pin  },   /*  1 -> DI2 (PD7)  */
-    { DI2_GPIO_Port,  DI2_Pin  },   /*  2 -> DI3 (PD6)  */
-    { DI3_GPIO_Port,  DI3_Pin  },   /*  3 -> DI4 (PD5)  */
-    { DI4_GPIO_Port,  DI4_Pin  },   /*  4 -> DI5 (PD4)  */
-    { DI5_GPIO_Port,  DI5_Pin  },   /*  5 -> DI6 (PD3)  */
-    { DI6_GPIO_Port,  DI6_Pin  },   /*  6 -> DI7 (PD2)  */
-    { DI7_GPIO_Port,  DI7_Pin  },   /*  7 -> DI8 (PD1)  */
-    { DI8_GPIO_Port,  DI8_Pin  },   /*  8 -> DI9 (PD0)  */
-    { DI9_GPIO_Port,  DI9_Pin  },   /*  9 -> DI10 (PC12) */
-    { DI10_GPIO_Port, DI10_Pin },   /* 10 -> DI11 (PC11) */
-    { DI11_GPIO_Port, DI11_Pin },   /* 11 -> DI12 (PC10) */
+    { DI0_GPIO_Port, DI0_Pin },
+    { DI1_GPIO_Port, DI1_Pin },
+    { DI2_GPIO_Port, DI2_Pin },
+    { DI3_GPIO_Port, DI3_Pin },
+    { DI4_GPIO_Port, DI4_Pin },
+    { DI5_GPIO_Port, DI5_Pin },
+    { DI6_GPIO_Port, DI6_Pin },
+    { DI7_GPIO_Port, DI7_Pin },
+    { DI8_GPIO_Port, DI8_Pin },
+    { DI9_GPIO_Port, DI9_Pin },
+    { DI10_GPIO_Port, DI10_Pin },
+    { DI11_GPIO_Port, DI11_Pin },
 };
 
 /* ---------------------------------------------------------------------------
@@ -64,37 +63,11 @@ static inline uint8_t di_read_raw(uint8_t idx)
     return (HAL_GPIO_ReadPin(s_pins[idx].port, s_pins[idx].pin) == GPIO_PIN_RESET) ? 1u : 0u;
 }
 
-static void di_apply_pullups(void)
-{
-    /* Override the CubeMX-generated NOPULL with PULLUP without otherwise
-     * disturbing the pin configuration. We do this per port to share the
-     * GPIO_InitTypeDef. */
-    GPIO_InitTypeDef gpio = {0};
-    gpio.Mode  = GPIO_MODE_INPUT;
-    gpio.Pull  = GPIO_PULLUP;
-    gpio.Speed = GPIO_SPEED_FREQ_LOW;
-
-    /* PB: DI0 (= DI1 logical, PB3) */
-    gpio.Pin = DI0_Pin;
-    HAL_GPIO_Init(GPIOB, &gpio);
-
-    /* PC: DI9, DI10, DI11 */
-    gpio.Pin = DI9_Pin | DI10_Pin | DI11_Pin;
-    HAL_GPIO_Init(GPIOC, &gpio);
-
-    /* PD: DI1, DI2, DI3, DI4, DI5, DI6, DI7, DI8 */
-    gpio.Pin = DI1_Pin | DI2_Pin | DI3_Pin | DI4_Pin |
-               DI5_Pin | DI6_Pin | DI7_Pin | DI8_Pin;
-    HAL_GPIO_Init(GPIOD, &gpio);
-}
-
 /* ---------------------------------------------------------------------------
  * API
  * ------------------------------------------------------------------------- */
 void di_module_init(uint16_t filter_ms)
 {
-    di_apply_pullups();
-
     di_module_set_filter_ms(filter_ms);
 
     /* Seed the stable state with the current raw level so that we don't emit

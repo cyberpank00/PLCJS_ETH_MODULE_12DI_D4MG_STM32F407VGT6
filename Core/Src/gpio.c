@@ -50,6 +50,7 @@ void MX_GPIO_Init(void)
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
   __HAL_RCC_GPIOD_CLK_ENABLE();
+  __HAL_RCC_GPIOE_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level: ETHRST high = KSZ8863 not held in reset.
    * The switch must keep forwarding pass-through traffic across MCU restarts;
@@ -59,11 +60,11 @@ void MX_GPIO_Init(void)
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(STAT_LED_GPIO_Port, STAT_LED_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : ETHINT_Pin DI0_Pin */
-  GPIO_InitStruct.Pin = ETHINT_Pin|DI0_Pin;
+  /*Configure GPIO pin : ETHINT_Pin */
+  GPIO_InitStruct.Pin = ETHINT_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+  HAL_GPIO_Init(ETHINT_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pin : ETHRST_Pin */
   GPIO_InitStruct.Pin = ETHRST_Pin;
@@ -79,25 +80,23 @@ void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(STAT_LED_GPIO_Port, &GPIO_InitStruct);
 
-  /*Configure GPIO pin : FACT_RES_Pin */
-  GPIO_InitStruct.Pin = FACT_RES_Pin;
+  /* HW 2.0: active-low inputs and factory reset button */
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(FACT_RES_GPIO_Port, &GPIO_InitStruct);
+  GPIO_InitStruct.Pin = DI0_Pin|DI1_Pin|DI2_Pin|DI3_Pin;
+  HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : DI11_Pin DI10_Pin DI9_Pin */
-  GPIO_InitStruct.Pin = DI11_Pin|DI10_Pin|DI9_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pin = DI4_Pin;
+  HAL_GPIO_Init(DI4_GPIO_Port, &GPIO_InitStruct);
+
+  GPIO_InitStruct.Pin = DI5_Pin|FACT_RES_Pin;
+  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+
+  GPIO_InitStruct.Pin = DI6_Pin|DI7_Pin|DI10_Pin|DI11_Pin;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : DI8_Pin DI7_Pin DI6_Pin DI5_Pin
-                           DI4_Pin DI3_Pin DI2_Pin DI1_Pin */
-  GPIO_InitStruct.Pin = DI8_Pin|DI7_Pin|DI6_Pin|DI5_Pin
-                          |DI4_Pin|DI3_Pin|DI2_Pin|DI1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+  GPIO_InitStruct.Pin = DI8_Pin|DI9_Pin;
+  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
 
 }
 

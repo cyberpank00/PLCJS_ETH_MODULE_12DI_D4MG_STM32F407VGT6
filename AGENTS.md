@@ -24,7 +24,8 @@ Release: substitute `Release`. Build output:
 
 Clean rebuild: delete `build/<preset>` and re-run the configure step.
 
-There are no host-side unit tests. "Verified" means it compiles, and where the
+Run `python tests/test_hw2.py` to compare the pinout, documentation and built
+image headers (missing builds are skipped). "Verified" means it compiles, and where the
 change is observable it was exercised against hardware.
 
 ### Tools required
@@ -66,6 +67,10 @@ and `LWIP/Target/lwipopts.h`. Diff carefully afterwards.
 | `fw_header/` | Firmware image header consumed by the bootloader. Module identity. |
 | `third_party/nanomodbus/` | Vendored protocol library, locally patched. |
 
+HW 2.0: DI0..DI11 = PE5, PE4, PE3, PE2, PB5, PD7, PC12, PC10, PA11, PA9, PC9, PC7.
+MX_GPIO_Init enables the input pull-ups. STAT_LED = PD13, FACT_RES = PD15.
+Use a 12di HW 2.x bootloader (1.11+); HW 1.x requires the old application.
+
 Inputs are exposed twice: as discrete inputs (FC02, 0..11) and as input
 registers (FC04, 0..11). Both report the *filtered* state. Filter time is
 HR100, 10..1000 ms, default 50.
@@ -74,8 +79,8 @@ HR100, 10..1000 ms, default 50.
 
 ### Single sources of truth
 - **Module identity** — `Application/fw_header/fw_header.h`:
-  `FW_PRODUCT_ID = 0x504C1201`, `FW_HW_REVISION = 0x0101`,
-  `FW_VERSION_VALUE = 0x010B`. `CMakeLists.txt` passes no identity defines.
+  `FW_PRODUCT_ID = 0x504C1201`, `FW_HW_REVISION = 0x0200`,
+  `FW_VERSION_VALUE = 0x0200`. `CMakeLists.txt` passes no identity defines.
 - **Firmware version over Modbus** — IR120/IR121 derive from `FW_VERSION_VALUE`.
   Never hardcode a version in `modbus_app.c`.
 - **Register map** — the header comment of `modbus_app.h`, mirrored by the
@@ -85,7 +90,7 @@ HR100, 10..1000 ms, default 50.
 ### Version policy — bump the minor on every change
 
 **Mandatory.** Every change to firmware behaviour ships with `FW_VERSION_VALUE`
-in `fw_header.h` incremented by one minor (`0x010B` → `0x010C`). The version is
+in `fw_header.h` incremented by one minor (`0x0200` → `0x0201`). The version is
 the operator's only way to tell which build is running on a device in the field,
 so an un-bumped change is a defect.
 
@@ -239,8 +244,8 @@ Cross-repo contracts that must change in lockstep:
 - **`fw_header_t` layout, `FW_HEADER_OFFSET`, `BOOT_REQUEST_FLAG_ADDR`/`MAGIC`,
   flash map** — every firmware + bootloader + both linker scripts.
 - **product_id** — `fw_header.h` here and `scripts/variants.csv` in the
-  bootloader. (`variants.csv` uses the 3-byte hw encoding `0x010101`, firmware
-  headers use the 2-byte `0x0101`; the bootloader compares major only.)
+  bootloader. (`variants.csv` uses the 3-byte hw encoding `0x020000`, firmware
+  headers use the 2-byte `0x0200`; the bootloader compares major only.)
 - **Register map changes** — `modbus_app.h` here and `build12DI()` in
   `ModuleMaps.cpp`, or the tool shows stale registers.
 

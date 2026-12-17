@@ -7,7 +7,7 @@
  * vector table padding).  The bootloader reads this header to verify product
  * identity before accepting or running the image.
  *
- * All fields are baked in at compile time via CMake -D flags.
+ * Identity defaults are defined below.
  * CRC32 and image size are NOT in the header — they travel in OTA metadata.
  *
  * hw_revision encoding: (major << 8) | minor
@@ -58,10 +58,14 @@ typedef struct __attribute__((packed)) {
 #define FW_PRODUCT_ID    0x504C1201u  /* PL, 12ch, DI */
 #endif
 #ifndef FW_HW_REVISION
-#define FW_HW_REVISION   0x0101u  /* hw:01.01 */
+#define FW_HW_REVISION   0x0200u  /* HW 2.0 */
 #endif
 #ifndef FW_VERSION_VALUE
-#define FW_VERSION_VALUE 0x010Bu  /* fw:01.11 */
+#define FW_VERSION_VALUE 0x0200u  /* FW 2.0 */
+#endif
+
+#if (FW_HW_REVISION >> 8) != 2 || (FW_VERSION_VALUE >> 8) != (FW_HW_REVISION >> 8)
+#error "This 12DI pinout requires HW 2.x and FW 2.x"
 #endif
 
 /** The single header instance placed in the .fw_header linker section. */

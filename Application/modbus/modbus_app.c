@@ -19,7 +19,7 @@
 #include "temp_module.h"
 
 /* ---------------------------------------------------------------------------
- * Firmware version — derived from FW_VERSION_VALUE set by CMake so that
+ * Firmware version — derived from FW_VERSION_VALUE in fw_header.h so that
  * registers 120/121 always match the value embedded in the fw_header.
  * ------------------------------------------------------------------------- */
 #define FW_VER_MAJOR    ((FW_VERSION_VALUE >> 8u) & 0xFFu)
